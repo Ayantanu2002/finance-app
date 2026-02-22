@@ -12,15 +12,32 @@ import { useCurrency } from '../context/CurrencyContext';
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement, Filler);
 
 const CATEGORY_COLORS = {
-  Food: '#f43f5e', Rent: '#8b5cf6', Travel: '#3b82f6',
-  Shopping: '#f59e0b', Bills: '#ef4444', Salary: '#22d3a0',
-  Healthcare: '#06b6d4', Entertainment: '#ec4899', Other: '#64748b'
+  Food:          '#f43f5e',  // red
+  Rent:          '#8b5cf6',  // purple
+  Travel:        '#3b82f6',  // blue
+  Shopping:      '#f59e0b',  // amber
+  Bills:         '#ef4444',  // dark red
+  Salary:        '#22d3a0',  // green
+  Healthcare:    '#06b6d4',  // cyan
+  Entertainment: '#ec4899',  // pink
+  Other:         '#94a3b8',  // slate grey — clearly different from all others
 };
 
-// Generate a consistent color for custom categories
-const getColor = (cat) => CATEGORY_COLORS[cat] || '#' + Math.abs(
-  cat.split('').reduce((h, c) => ((h << 5) - h) + c.charCodeAt(0), 0)
-).toString(16).padStart(6, '9').slice(0, 6);
+// Distinct color pool for custom user-created categories
+const CUSTOM_COLOR_POOL = [
+  '#a78bfa', '#34d399', '#fb923c', '#60a5fa',
+  '#f472b6', '#4ade80', '#facc15', '#38bdf8',
+  '#c084fc', '#2dd4bf'
+];
+
+// Returns a consistent color — named categories get fixed colors, custom ones get pool colors
+const getColor = (cat) => {
+  if (CATEGORY_COLORS[cat]) return CATEGORY_COLORS[cat];
+  const idx = Math.abs(
+    cat.split('').reduce((h, c) => ((h << 5) - h) + c.charCodeAt(0), 0)
+  ) % CUSTOM_COLOR_POOL.length;
+  return CUSTOM_COLOR_POOL[idx];
+};
 
 export default function Dashboard() {
   const { user } = useAuth();
